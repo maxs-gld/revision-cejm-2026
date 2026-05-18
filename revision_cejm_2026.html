@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révision CEJM — BTS 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="revision_cejm_2026.css">
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="header-title">Révision <span>CEJM</span> — BTS 2026</div>
+    <div class="header-controls">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="search" placeholder="Rechercher une définition…" autocomplete="off">
+        <span class="search-count" id="searchCount"></span>
+      </div>
+      <button class="btn-theme" id="themeToggle" title="Changer le thème">🌙</button>
+    </div>
+  </div>
+  <div class="stat-bar" id="statBar"></div>
+</header>
+
+<main id="main">
+  <div class="no-results" id="noResults">Aucun résultat pour cette recherche.</div>
+</main>
+
+<script>
+const themes = [
+  {
+    id: 1, color: '#6366f1', bg: '#eef2ff',
+    title: 'Thème 1 — L\'intégration de l\'entreprise dans son environnement',
+    short: 'Thème 1',
+    defs: [
+      ['Agent économique', 'Acteur qui réalise des opérations économiques (production, consommation, financement)', 'Un agent économique est un acteur (ménage, entreprise, État, institution financière) qui réalise des opérations économiques telles que la production, la consommation ou le financement. Il intervient dans le circuit économique en échangeant biens, services et flux monétaires.'],
+      ['Circuit économique', 'Représentation des échanges (flux) entre les agents', 'Le circuit économique est une représentation simplifiée des échanges (flux réels et flux monétaires) entre les différents agents économiques. Il met en évidence l\'interdépendance entre production, revenus et dépenses.'],
+      ['Valeur ajoutée', 'Richesse créée = chiffre d\'affaires – consommations intermédiaires', 'La valeur ajoutée est la richesse réellement créée par une entreprise, calculée par la différence entre son chiffre d\'affaires et ses consommations intermédiaires. Elle permet de rémunérer les facteurs de production (travail, capital) et l\'État.'],
+      ['PIB (Produit Intérieur Brut)', 'Somme des valeurs ajoutées produites sur un territoire. Indicateur de richesse national', 'Le PIB correspond à la somme des valeurs ajoutées produites sur un territoire pendant une année. C\'est l\'indicateur principal de mesure de la richesse créée par une nation.'],
+      ['Marché', 'Lieu réel ou virtuel où s\'échangent biens et services avec fixation d\'un prix', 'Le marché est un lieu, réel ou virtuel, où s\'échangent biens et services entre offreurs et demandeurs, avec fixation d\'un prix. Il existe différents types : marché des biens et services, marché du travail et marché des capitaux.'],
+      ['Prix d\'équilibre', 'Prix qui égalise offre et demande sur un marché concurrentiel', 'Le prix d\'équilibre est le prix qui égalise l\'offre et la demande sur un marché concurrentiel. Il résulte de la confrontation entre offreurs et demandeurs.'],
+      ['Asymétrie d\'information', 'Une partie dispose de plus d\'informations que l\'autre (ex. vendeur de voiture d\'occasion)', 'L\'asymétrie d\'information désigne une situation où une partie dispose de plus d\'informations que l\'autre lors d\'un échange (exemple : le vendeur d\'une voiture d\'occasion). Elle constitue un dysfonctionnement de marché et peut générer aléa moral ou sélection adverse.'],
+      ['Symétrie d\'information', 'Situation idéale où les parties disposent d\'informations comparables — condition de la concurrence pure et parfaite', 'La symétrie d\'information est la situation idéale où les parties à une transaction disposent d\'informations comparables et suffisantes pour décider en connaissance de cause. C\'est une condition de la concurrence pure et parfaite.'],
+      ['Externalité négative', 'Coût imposé à des tiers sans compensation (ex. pollution d\'une usine)', 'Une externalité négative est un coût imposé à des tiers sans compensation financière, comme la pollution produite par une usine. Elle traduit une défaillance du marché qui justifie l\'intervention de l\'État.'],
+      ['Externalité positive', 'Bénéfice apporté gratuitement à des tiers (ex. innovation qui profite à tous)', 'Une externalité positive est un bénéfice apporté gratuitement à des tiers, comme une innovation qui profite à toute la société. Elle n\'est pas rémunérée par le marché.'],
+      ['Barrière à l\'entrée', 'Obstacle empêchant de nouveaux acteurs d\'entrer sur un marché', 'Une barrière à l\'entrée est un obstacle (financier, technologique, juridique) empêchant de nouveaux acteurs d\'entrer sur un marché. Elle limite la concurrence et favorise les entreprises déjà installées.'],
+      ['Contrat', 'Accord de volontés créant des obligations — nécessite consentement libre, capacité, contenu licite', 'Le contrat est un accord de volontés qui crée des obligations entre les parties. Pour être valable, il exige un consentement libre, la capacité juridique, et un objet et une cause licites.'],
+      ['Types de contrats', 'Synallagmatique, unilatéral, d\'adhésion, de mandat, à exécution successive', 'On distingue le contrat synallagmatique (obligations réciproques), unilatéral (une seule partie s\'engage), d\'adhésion (clauses pré-rédigées), de mandat (pouvoir donné à un mandataire) et à exécution successive (obligations échelonnées dans le temps).'],
+      ['Clauses contractuelles importantes', 'Clause suspensive, clause pénale, force majeure, résiliation, non-responsabilité', 'Une clause suspensive subordonne le contrat à un événement futur ; la clause pénale fixe à l\'avance les dommages-intérêts ; la clause de force majeure exonère en cas d\'événement imprévisible ; la clause de résiliation prévoit les conditions de fin anticipée ; la clause de non-responsabilité limite ou exclut la responsabilité d\'une partie.'],
+      ['Force obligatoire du contrat', 'Contrat légalement formé = loi entre les parties — art. 1103 Code civil', 'La force obligatoire signifie qu\'un contrat légalement formé tient lieu de loi entre les parties, qui doivent l\'exécuter de bonne foi (article 1103 du Code civil). Aucune partie ne peut s\'en dégager unilatéralement.'],
+      ['Phase précontractuelle', 'Période de négociation avant signature : obligations de bonne foi, d\'information et de confidentialité', 'La phase précontractuelle est la période de négociation qui précède la signature du contrat. Elle impose des obligations de bonne foi, d\'information et de confidentialité aux parties.'],
+      ['Conditions de validité d\'un contrat', '3 conditions : consentement libre + capacité juridique + contenu licite et certain', 'Un contrat est valable si trois conditions sont réunies : un consentement libre, la capacité juridique des parties et un contenu licite et certain. À défaut, le contrat peut être annulé.'],
+      ['Vice du consentement', 'Erreur, dol (tromperie) ou violence — rend le contrat annulable', 'Un vice du consentement (erreur, dol ou violence) altère la volonté d\'une partie lors de la conclusion du contrat. Il rend le contrat annulable devant un juge.'],
+      ['Inexécution contractuelle', 'Non-respect d\'une obligation → dommages et intérêts ou résolution du contrat', 'L\'inexécution est le non-respect d\'une obligation prévue au contrat par l\'une des parties. Elle ouvre droit à des sanctions comme les dommages et intérêts ou la résolution du contrat.'],
+      ['Finalité économique', 'Produire de la valeur ajoutée et assurer la pérennité de l\'entreprise', 'La finalité économique de l\'entreprise consiste à produire de la valeur ajoutée et à dégager des profits pour assurer sa pérennité. C\'est la condition de survie et de développement.'],
+      ['Finalité sociale', 'Créer des emplois, développer les compétences des salariés', 'La finalité sociale vise à créer des emplois, à développer les compétences des salariés et à améliorer leurs conditions de travail. Elle s\'inscrit dans le rôle social de l\'entreprise.'],
+      ['Finalité sociétale (RSE)', 'Contribuer à l\'intérêt général et réduire l\'impact environnemental', 'La finalité sociétale (ou RSE) consiste à contribuer à l\'intérêt général et à réduire l\'impact environnemental de l\'activité. Elle traduit l\'engagement de l\'entreprise envers la société.'],
+      ['Efficacité', 'L\'objectif est atteint (résultat = objectif) — sans tenir compte des moyens', 'L\'efficacité mesure le fait qu\'un objectif fixé est atteint (résultat = objectif). Elle ne tient pas compte des moyens utilisés pour y parvenir.'],
+      ['Efficience', 'L\'objectif est atteint avec un minimum de ressources (résultat / moyens)', 'L\'efficience désigne l\'atteinte d\'un objectif avec un minimum de ressources (résultat/moyens). Elle traduit la performance optimale de l\'entreprise.'],
+      ['Parties prenantes (stakeholders)', 'Tous les acteurs internes et externes affectés par ou affectant l\'entreprise', 'Les parties prenantes (stakeholders) sont tous les acteurs internes (salariés, actionnaires) ou externes (clients, fournisseurs, État) qui influencent ou sont affectés par l\'entreprise. Elles doivent être prises en compte dans la stratégie.'],
+      ['Logique entrepreneuriale', 'Créer, innover, prendre des risques, saisir des opportunités (Schumpeter)', 'La logique entrepreneuriale consiste à créer, innover et prendre des risques pour saisir des opportunités de marché. Elle est portée par l\'entrepreneur (Schumpeter).'],
+      ['Logique managériale', 'Organiser, coordonner, optimiser les ressources existantes', 'La logique managériale consiste à organiser, coordonner et optimiser les ressources existantes pour atteindre les objectifs fixés. Elle s\'appuie sur la rationalité et la gestion.'],
+      ['Entrepreneur', 'Prend des risques pour innover — Schumpeter : destruction créatrice', 'L\'entrepreneur est une personne qui prend des risques pour innover et créer une activité en exploitant une opportunité de marché. Il joue un rôle moteur dans la création de valeur (Schumpeter : destruction créatrice).'],
+      ['Manager', 'Coordonne les ressources humaines et matérielles pour atteindre des objectifs', 'Le manager est une personne qui coordonne les ressources humaines et matérielles d\'une organisation pour atteindre les objectifs fixés. Il agit dans un cadre déjà existant.'],
+    ],
+    points: [
+      'Agents économiques & circuit économique',
+      'Marchés : offre / demande / prix d\'équilibre',
+      'Dysfonctionnements : asymétrie d\'information, externalités, barrières à l\'entrée',
+      'Contrat : 3 conditions de validité',
+      'Phase précontractuelle : bonne foi, information, confidentialité',
+      'Inexécution et sanctions : dommages & intérêts, résolution',
+      'Finalités : économique / sociale / sociétale',
+      'Efficacité vs efficience',
+      'Parties prenantes internes / externes',
+      'Logique entrepreneuriale vs managériale',
+    ],
+    liens: [
+      'Les asymétries d\'info (éco) justifient l\'obligation d\'information dans le contrat (droit)',
+      'Les dysfonctionnements de marché (éco) expliquent pourquoi l\'État et le droit interviennent (thème 2)',
+      'La finalité RSE (mana) prolonge la notion d\'externalité (éco) : l\'entreprise assume ses impacts',
+      'Le contrat (droit) est l\'outil concret qui traduit les relations entre parties prenantes (mana)',
+    ],
+    exam: [
+      'Définir et distinguer efficacité / efficience avec un exemple chiffré',
+      'Identifier et classer les parties prenantes d\'une entreprise donnée (internes / externes)',
+      'Analyser les conditions de validité d\'un contrat et repérer un vice du consentement',
+      'Distinguer externalité positive / négative et en tirer des conséquences pour l\'intervention de l\'État',
+    ],
+  },
+  {
+    id: 2, color: '#10b981', bg: '#ecfdf5',
+    title: 'Thème 2 — La régulation de l\'activité économique',
+    short: 'Thème 2',
+    defs: [
+      ['Fonction d\'allocation', 'L\'État finance les biens publics non rentables pour le privé (éducation, justice, défense)', 'Par la fonction d\'allocation, l\'État finance les biens publics non rentables pour le privé comme l\'éducation, la justice ou la défense. Il corrige ainsi les défaillances du marché.'],
+      ['Fonction de redistribution', 'L\'État réduit les inégalités via l\'impôt progressif et les transferts sociaux', 'Par la fonction de redistribution, l\'État réduit les inégalités via l\'impôt progressif et les transferts sociaux (allocations, retraites). Elle assure la cohésion sociale.'],
+      ['Fonction de stabilisation', 'L\'État lutte contre le chômage, l\'inflation et les crises économiques', 'Par la fonction de stabilisation, l\'État lutte contre le chômage, l\'inflation et les crises économiques. Il utilise pour cela les politiques budgétaire et monétaire.'],
+      ['Politique conjoncturelle', 'Action à court terme sur la demande (relance / rigueur)', 'La politique conjoncturelle est une action à court terme sur la demande globale, par la relance (Keynes) ou la rigueur. Elle vise à corriger les déséquilibres économiques immédiats.'],
+      ['Politique structurelle', 'Réforme de long terme sur l\'offre (formation, aménagement, transition écologique)', 'La politique structurelle est une réforme de long terme qui agit sur l\'offre (formation, aménagement du territoire, transition écologique). Elle transforme durablement les bases de l\'économie.'],
+      ['Concurrence pure et parfaite', '5 conditions : atomicité, homogénéité, transparence, libre entrée/sortie, mobilité des facteurs', 'C\'est un modèle théorique de marché reposant sur cinq conditions : atomicité (multitude d\'acteurs), homogénéité des produits, transparence de l\'information, libre entrée/sortie et mobilité des facteurs. Aucun marché réel ne respecte pleinement ces conditions.'],
+      ['Taux d\'intérêt', 'Prix de l\'argent : coût du crédit pour l\'emprunteur, rémunération pour le prêteur', 'Le taux d\'intérêt est le prix de l\'argent : c\'est le coût du crédit pour l\'emprunteur et la rémunération de l\'épargne pour le prêteur. Un taux bas encourage l\'investissement, un taux élevé le freine.'],
+      ['Taux de change', 'Prix d\'une monnaie exprimé dans une autre devise (ex : 1€ = 1,10$)', 'Le taux de change est le prix d\'une monnaie exprimé dans une autre devise (ex : 1 € = 1,10 $). Un euro fort pénalise les exportations européennes mais favorise les importations.'],
+      ['IDH (Indice de Développement Humain)', 'Complète le PIB avec espérance de vie, éducation et revenu par habitant', 'L\'IDH est un indicateur qui complète le PIB en intégrant l\'espérance de vie, l\'éducation et le revenu par habitant. Il offre une vision plus large du développement.'],
+      ['Entente illicite', 'Accord secret entre concurrents pour fixer les prix ou se répartir les marchés — interdit', 'Une entente illicite est un accord secret entre concurrents pour fixer les prix ou se répartir les marchés. Elle est interdite par le droit de la concurrence et sanctionnée par l\'Autorité de la concurrence.'],
+      ['Abus de position dominante', 'Utilisation de sa taille pour écraser les concurrents ou imposer des conditions abusives', 'L\'abus de position dominante est l\'utilisation par une entreprise puissante de sa taille pour écraser ses concurrents ou imposer des conditions abusives. Il est sanctionné, même si la position dominante en elle-même est légale.'],
+      ['Propriété intellectuelle', 'Droit d\'auteur (sans formalité) + propriété industrielle (brevets, marques — dépôt INPI)', 'La propriété intellectuelle regroupe les droits protégeant les créations de l\'esprit. Elle se divise en droit d\'auteur (œuvres littéraires et artistiques, sans formalité) et propriété industrielle (brevets, marques, dessins, modèles), qui nécessitent un dépôt à l\'INPI.'],
+      ['Brevet', 'Protection invention technique — 20 ans — monopole d\'exploitation — dépôt INPI', 'Le brevet protège une invention technique pendant 20 ans et confère à son titulaire un monopole d\'exploitation. Il s\'obtient par un dépôt à l\'INPI.'],
+      ['Marque', 'Signe distinctif (nom, logo, slogan) — 10 ans renouvelable indéfiniment — dépôt INPI', 'La marque est un signe distinctif (nom, logo, slogan) qui protège l\'identité commerciale d\'un produit ou service. Sa protection est de 10 ans, renouvelable indéfiniment, après dépôt à l\'INPI.'],
+      ['Contrefaçon', 'Utilisation sans autorisation d\'un droit de propriété industrielle → délit pénal', 'La contrefaçon est l\'utilisation sans autorisation d\'un droit de propriété industrielle (brevet, marque, dessin). Elle constitue un délit pénal sanctionné par des amendes et de la prison.'],
+      ['Œuvre de l\'esprit', 'Création originale matérialisée — protégeable par le droit d\'auteur grâce à son originalité', 'Une œuvre de l\'esprit est une création originale, résultant d\'une activité créatrice consciente et matérialisée sous une forme communicable. C\'est cette originalité qui la rend protégeable par le droit d\'auteur.'],
+      ['Droit moral', 'Droits personnels de l\'auteur : divulgation, paternité, respect, retrait — inaliénable et perpétuel', 'Le droit moral désigne les droits personnels de l\'auteur sur son œuvre : droit de divulgation, de paternité, de respect de l\'œuvre et de retrait. Il est inaliénable et perpétuel.'],
+      ['Droit patrimonial', 'Exploiter économiquement l\'œuvre — cessible — 70 ans après la mort de l\'auteur', 'Le droit patrimonial permet à l\'auteur d\'exploiter économiquement son œuvre (reproduction, représentation). Il est cessible et limité dans le temps (70 ans après la mort de l\'auteur).'],
+      ['Enveloppe Soleau', 'Service INPI — preuve d\'antériorité de création — valeur en cas de litige', 'L\'enveloppe Soleau est un service de l\'INPI permettant de constituer simplement une preuve d\'antériorité de la création d\'une œuvre. Elle ne donne pas de droit mais sert de preuve datée en cas de litige.'],
+      ['PESTEL', 'Cadre d\'analyse macro : Politique, Économique, Socioculturel, Technologique, Écologique, Légal', 'Le PESTEL est un cadre d\'analyse du macro-environnement de l\'entreprise selon 6 facteurs : Politique, Économique, Socioculturel, Technologique, Écologique et Légal. Il sert à identifier opportunités et menaces.'],
+      ['Macro-environnement', 'Facteurs externes non contrôlables (≠ micro-environnement = concurrents, clients, fournisseurs)', 'Le macro-environnement regroupe les facteurs externes non contrôlables par l\'entreprise (politiques, économiques, sociaux, etc.). Il s\'oppose au micro-environnement, composé des concurrents directs, clients et fournisseurs.'],
+      ['Opportunité', 'Facteur externe favorable que l\'entreprise peut exploiter à son avantage', 'Une opportunité est un facteur externe favorable que l\'entreprise peut exploiter à son avantage stratégique. Elle est identifiée grâce au diagnostic externe (PESTEL, 5 forces).'],
+      ['Menace', 'Facteur externe défavorable pouvant nuire à la position concurrentielle', 'Une menace est un facteur externe défavorable qui peut nuire à la position concurrentielle de l\'entreprise. Elle doit être anticipée pour limiter ses effets.'],
+      ['Veille stratégique', 'Surveillance permanente et organisée de l\'environnement pour anticiper les changements', 'La veille stratégique est la surveillance permanente et organisée de l\'environnement (concurrentiel, technologique, juridique). Elle permet d\'anticiper les changements et d\'adapter la stratégie.'],
+    ],
+    points: [
+      '3 fonctions de l\'État : allocation, redistribution, stabilisation',
+      'PIB et IDH : deux façons de mesurer la richesse / le développement',
+      'Politique conjoncturelle (court terme) vs politique structurelle (long terme)',
+      'Droit de la concurrence : entente illicite / abus de position dominante',
+      'Propriété industrielle : brevet (20 ans) / marque (10 ans renouvelable) / dépôt INPI',
+      'Contrefaçon = délit pénal / concurrence déloyale = faute civile',
+      'PESTEL : 6 facteurs macro-environnementaux à analyser',
+      'Opportunités vs menaces issues du PESTEL',
+      'Veille stratégique : permanente, organisée, anticipatrice',
+    ],
+    liens: [
+      'L\'État corrige les dysfonctionnements de marché (éco) → il utilise le droit pour le faire (droit de la concurrence)',
+      'Le facteur "légal" du PESTEL (mana) correspond directement au droit de la concurrence et à la propriété industrielle',
+      'Les politiques structurelles (éco) créent les conditions dans lesquelles les entreprises font leur PESTEL (mana)',
+      'Les barrières à l\'entrée identifiées au thème 1 (éco) sont souvent des droits de propriété industrielle (droit)',
+    ],
+    exam: [
+      'Nommer et expliquer les 3 fonctions de l\'État avec un exemple chacune',
+      'Qualifier et conseiller sur la protection d\'une innovation : brevet ou marque ? Pourquoi ?',
+      'Réaliser un PESTEL partiel à partir des documents du dossier',
+      'Distinguer politique conjoncturelle / structurelle face à un cas concret',
+    ],
+  },
+  {
+    id: 3, color: '#f59e0b', bg: '#fffbeb',
+    title: 'Thème 3 — L\'organisation de l\'activité de l\'entreprise',
+    short: 'Thème 3',
+    defs: [
+      ['Facteurs de production', 'Capital, travail, matières premières, connaissances — combinés selon dosages variables', 'Les facteurs de production sont les ressources nécessaires à la production : le capital (machines, équipements), le travail (main-d\'œuvre et compétences), les matières premières et les connaissances. Ils sont combinés selon des dosages variables.'],
+      ['Combinaison productive', 'Dosage optimal capital/travail pour maximiser la production au moindre coût', 'La combinaison productive est le dosage optimal entre les facteurs de production (capital/travail) pour maximiser la production au moindre coût. Elle dépend du coût relatif des facteurs et de la technologie.'],
+      ['Gains de productivité', 'Produire davantage avec les mêmes ressources → améliore la compétitivité', 'Les gains de productivité consistent à produire davantage avec les mêmes ressources, grâce à l\'apprentissage, au progrès technique ou aux économies d\'échelle. Ils améliorent la compétitivité.'],
+      ['Coûts salariaux', 'Salaires bruts + charges patronales = coût total du travail pour l\'employeur', 'Les coûts salariaux regroupent les salaires bruts versés aux salariés plus les charges patronales. Ils représentent le coût total du travail pour l\'employeur, bien supérieur au salaire net perçu par le salarié.'],
+      ['Coût des intrants (inputs)', 'Coût des matières premières et produits semi-finis — coûts variables', 'Le coût des intrants désigne le coût des matières premières et produits semi-finis utilisés dans la production (consommations intermédiaires). Ce sont des coûts variables qui dépendent du niveau de production.'],
+      ['Investissement', 'Dépense pour acquérir un actif durable — financé par emprunt ou fonds propres', 'Un investissement est une dépense destinée à acquérir un actif durable utilisé dans la production (machine, bâtiment, brevet). Il figure à l\'actif du bilan et est généralement financé par emprunt ou par fonds propres.'],
+      ['Innovation', 'Création de produits/services nouveaux — de produit, de procédé, organisationnelle ou commerciale', 'L\'innovation est la création de produits ou services nouveaux répondant à des besoins solvables. Elle peut être de produit (iPhone), de procédé (production à la chaîne), organisationnelle (télétravail) ou de commercialisation (abonnements).'],
+      ['Chaîne de valeur (Porter)', 'Décompose l\'activité en tâches élémentaires pour identifier celles créant de la valeur', 'La chaîne de valeur (Porter) décompose l\'activité de l\'entreprise en tâches élémentaires (principales et de soutien) pour identifier celles qui créent réellement de la valeur. Elle aide à choisir ce qu\'il faut conserver en interne ou externaliser.'],
+      ['Externalisation', 'Faire-faire : confier une activité à un prestataire externe spécialisé via contrat de sous-traitance', 'L\'externalisation (faire-faire) consiste à confier une activité à un prestataire externe spécialisé via un contrat de sous-traitance. Elle permet de réduire les coûts et de se recentrer sur le cœur de métier.'],
+      ['Entreprise individuelle (EI)', 'Patrimoine personnel et professionnel confondus → responsabilité illimitée', 'Dans l\'entreprise individuelle, le patrimoine personnel et professionnel de l\'entrepreneur sont confondus, ce qui entraîne une responsabilité illimitée. La création est simple mais le risque financier est élevé.'],
+      ['Société (SARL, SAS, SA)', 'Personnalité morale distincte → responsabilité limitée aux apports — facilite levée de fonds', 'La société est dotée d\'une personnalité morale distincte de ses associés, ce qui limite leur responsabilité au montant de leurs apports. Elle facilite la levée de fonds et la transmission.'],
+      ['Responsabilité civile contractuelle', 'Dommage causé par inexécution d\'un contrat → indemnisation du débiteur', 'La responsabilité civile contractuelle est engagée lorsqu\'un dommage est causé par l\'inexécution d\'un contrat. Elle oblige le débiteur à indemniser la victime.'],
+      ['Responsabilité civile délictuelle', 'Dommage hors contrat → 3 conditions : fait générateur + dommage + lien de causalité', 'La responsabilité civile délictuelle est engagée lorsqu\'un dommage est causé en dehors de tout contrat. Elle requiert 3 conditions : un fait générateur, un dommage et un lien de causalité.'],
+      ['Responsabilité pénale', 'Infraction sanctionnée : contravention / délit / crime — amendes, prison, interdictions', 'La responsabilité pénale sanctionne les infractions à la loi, classées selon leur gravité en contraventions, délits ou crimes. Les sanctions peuvent être des amendes, peines d\'emprisonnement ou interdictions d\'exercer.'],
+      ['Principe de précaution', 'Agir prudemment face à un risque incertain mais possible — sans preuve définitive', 'Le principe de précaution impose d\'agir prudemment face à un risque incertain mais possible, même sans preuve scientifique définitive. Il s\'applique notamment en matière environnementale et sanitaire.'],
+      ['RSE (Responsabilité Sociétale des Entreprises)', 'Intégration volontaire des préoccupations sociales et environnementales dans l\'activité', 'La RSE est l\'intégration volontaire des préoccupations sociales et environnementales dans les activités de l\'entreprise. Elle traduit la contribution de l\'entreprise au développement durable vis-à-vis de ses parties prenantes.'],
+      ['Ressources tangibles', 'Concrètes et mesurables : machines, locaux, trésorerie, équipements — figurent au bilan', 'Les ressources tangibles sont concrètes et mesurables : machines, locaux, trésorerie, équipements. Elles figurent à l\'actif du bilan comptable.'],
+      ['Ressources intangibles', 'Difficiles à valoriser mais stratégiques : réputation, brevets, compétences, marque', 'Les ressources intangibles sont difficiles à valoriser financièrement mais stratégiques : réputation, brevets, compétences, marque. Elles constituent souvent un avantage concurrentiel durable.'],
+      ['4 styles de management (Likert)', 'Autoritaire → Paternaliste → Consultatif → Participatif (du plus directif au plus délégué)', 'Likert distingue 4 styles de management : autoritaire (directif), paternaliste (bienveillant mais centralisé), consultatif (avis recueillis), participatif (délégation et coopération). On passe du plus directif au plus délégué.'],
+      ['Cycle d\'exploitation', 'Besoins à court terme — financé par crédit fournisseur, affacturage, découvert bancaire', 'Le cycle d\'exploitation correspond aux besoins de financement à court terme liés à l\'activité courante. Il est financé par le crédit fournisseur, l\'affacturage ou le découvert bancaire.'],
+      ['Cycle d\'investissement', 'Besoins à long terme — financé par autofinancement, emprunt, crédit-bail, augmentation de capital', 'Le cycle d\'investissement correspond aux besoins de financement à long terme pour acquérir des actifs durables. Il est financé par l\'autofinancement, l\'emprunt, le crédit-bail, l\'augmentation de capital ou les obligations.'],
+      ['Autofinancement', 'Utiliser ses propres bénéfices pour financer le développement → indépendance mais croissance lente', 'L\'autofinancement consiste à utiliser ses propres bénéfices (capacité d\'autofinancement) pour financer le développement de l\'entreprise. Il préserve l\'indépendance mais limite la rapidité de croissance.'],
+      ['Augmentation de capital', 'Émettre de nouvelles actions pour lever des fonds → dilution du capital existant', 'L\'augmentation de capital consiste à émettre de nouvelles actions pour lever des fonds auprès d\'investisseurs. Elle entraîne une dilution du capital des actionnaires existants.'],
+      ['Action vs Obligation', 'Action = titre de propriété (dividendes variables, risque élevé) / Obligation = titre de créance (intérêts fixes, risque moindre)', 'Une action est un titre de propriété qui donne droit à des dividendes variables et au vote en assemblée (risque élevé). Une obligation est un titre de créance rémunéré par des intérêts fixes (risque moindre).'],
+      ['Compte de résultat', 'Mesure la rentabilité sur une période : produits – charges = résultat net (bénéfice ou perte)', 'Le compte de résultat mesure la rentabilité de l\'entreprise sur une période : produits – charges = résultat net (bénéfice ou perte). Il retrace l\'activité de l\'exercice.'],
+      ['Bilan comptable', 'Photo du patrimoine à un instant T : actif (ce qu\'elle possède) = passif (comment c\'est financé)', 'Le bilan est une photographie du patrimoine de l\'entreprise à un instant T : l\'actif (ce qu\'elle possède) est égal au passif (comment c\'est financé). C\'est un document obligatoire.'],
+      ['Tableau de bord', 'Outil de pilotage via KPI (financiers et non financiers) pour décisions éclairées', 'Le tableau de bord est un outil de pilotage qui suit la performance via des indicateurs clés (KPI), financiers (CA, rentabilité) et non financiers (satisfaction client, qualité). Il permet à la direction de prendre des décisions éclairées.'],
+    ],
+    points: [
+      'Facteurs de production et combinaison productive (capital / travail)',
+      'Chaîne de valeur (Porter) : faire vs faire-faire → externalisation',
+      'Gains de productivité et économies d\'échelle',
+      'Structure juridique : EI (responsabilité illimitée) vs Société (responsabilité limitée)',
+      'Responsabilité civile contractuelle vs délictuelle (3 conditions pour la délictuelle)',
+      'Responsabilité pénale : contravention / délit / crime + principe de précaution',
+      'Ressources tangibles (bilan) vs intangibles (avantage concurrentiel)',
+      '4 styles de management selon Likert',
+      'Financement : cycle exploitation (court terme) vs investissement (long terme)',
+    ],
+    liens: [
+      'Le choix "faire ou faire-faire" (éco) implique des contrats de sous-traitance (droit) qui engagent la responsabilité',
+      'La structure juridique choisie (droit) conditionne les sources de financement disponibles (mana)',
+      'Les ressources intangibles (mana) sont souvent protégées par des droits de propriété industrielle (droit)',
+      'La chaîne de valeur (éco) aide à décider quelles ressources (mana) garder en interne',
+    ],
+    exam: [
+      'Conseiller sur le choix de structure juridique adapté à une situation donnée (EI vs Société)',
+      'Qualifier une responsabilité civile (contractuelle ou délictuelle) et vérifier les 3 conditions',
+      'Identifier les ressources tangibles ET intangibles d\'une entreprise dans un cas concret',
+      'Distinguer les sources de financement selon le cycle (exploitation / investissement)',
+    ],
+  },
+  {
+    id: 4, color: '#3b82f6', bg: '#eff6ff',
+    title: 'Thème 4 — L\'impact du numérique sur la vie de l\'entreprise',
+    short: 'Thème 4',
+    defs: [
+      ['Plateforme (marketplace)', 'Intermédiaire numérique mettant en relation offreurs et acheteurs sur un marché biface', 'Une plateforme est un intermédiaire numérique qui met en relation des offreurs et des acheteurs sur un marché biface (ex : Amazon, Uber, Airbnb). Elle se rémunère par des commissions et exploite les données collectées.'],
+      ['Effets de réseau directs', 'La valeur du service croît avec le nombre d\'utilisateurs (ex. réseau social)', 'Les effets de réseau directs désignent le fait que la valeur d\'un service croît avec le nombre d\'utilisateurs (ex : un réseau social). Plus il y a d\'utilisateurs, plus le service est attractif.'],
+      ['Effets de réseau croisés', 'Chaque côté du marché biface bénéficie de la présence de l\'autre (ex. vendeurs + acheteurs Amazon)', 'Les effets de réseau croisés s\'observent sur les marchés bifaces : chaque côté du marché bénéficie de la présence de l\'autre (ex : vendeurs et acheteurs sur Amazon). Ils renforcent la position dominante des plateformes.'],
+      ['Désintermédiation', 'Les producteurs vendent directement aux consommateurs, sans intermédiaire traditionnel', 'La désintermédiation est le fait que les producteurs vendent directement aux consommateurs sans passer par les intermédiaires traditionnels (grossistes, distributeurs). Internet en est le moteur principal.'],
+      ['Position dominante numérique (GAFAM)', 'Les effets de réseau créent des monopoles naturels dans le numérique difficilement contestables', 'Les effets de réseau créent des monopoles naturels dans le numérique (GAFAM : Google, Apple, Facebook, Amazon, Microsoft), difficilement contestables. Cette concentration pose des enjeux concurrentiels et démocratiques.'],
+      ['Production immatérielle', 'Création de biens intangibles (logiciels, BDD, sites web) — distincte des services', 'La production immatérielle désigne la création de biens intangibles (logiciels, bases de données, sites web) qui peuvent être créés, stockés et détruits. Elle est distincte des services car elle aboutit à un bien.'],
+      ['Externalisation du réseau', 'Confier à un prestataire externe la gestion du réseau informatique (infogéreur)', 'L\'externalisation du réseau consiste à confier à un prestataire externe (infogéreur ou MSP) la conception, la surveillance, la maintenance et la sécurité du réseau informatique. Elle permet à l\'entreprise de se concentrer sur son cœur de métier.'],
+      ['RGPD', 'Règlement européen (2018) encadrant la collecte et l\'usage des données personnelles — consentement explicite', 'Le RGPD (Règlement Général sur la Protection des Données) est un règlement européen entré en vigueur en 2018 qui encadre la collecte et l\'usage des données personnelles. Il impose le consentement explicite et la sécurisation des données.'],
+      ['CNIL', 'Autorité française de contrôle du respect de la vie privée et des données personnelles', 'La CNIL (Commission Nationale de l\'Informatique et des Libertés) est l\'autorité française chargée de contrôler le respect de la vie privée et la protection des données personnelles. Elle peut prononcer des sanctions financières.'],
+      ['Données à caractère personnel', 'Toute information permettant d\'identifier une personne physique (nom, IP, email, photo)', 'Une donnée personnelle est toute information se rapportant à une personne physique identifiée ou identifiable (nom, IP, email, photo). Sa collecte et son traitement sont strictement encadrés par le RGPD.'],
+      ['Responsable de traitement', 'Entité qui détermine les finalités et moyens du traitement des données — tenue de respecter le RGPD', 'Le responsable de traitement est l\'entité (souvent l\'entreprise) qui détermine les finalités et les moyens du traitement des données personnelles. C\'est elle qui est tenue de respecter le RGPD et qui peut être sanctionnée par la CNIL.'],
+      ['DPO (Délégué à la Protection des Données)', 'Veille au respect du RGPD dans l\'entreprise — indépendant, interne ou externe', 'Le DPO est la personne chargée de veiller au respect du RGPD dans l\'entreprise. Indépendant, il conseille, contrôle et fait le lien avec la CNIL ; il peut être interne ou externe.'],
+      ['Droits des personnes (RGPD)', 'Droit d\'accès, de rectification, d\'opposition, de suppression (droit à l\'oubli)', 'Le RGPD garantit aux personnes plusieurs droits : accès, rectification, opposition et suppression de leurs données (droit à l\'oubli). Ces droits doivent être respectés par toute organisation collectant des données.'],
+      ['Identité numérique', 'Ensemble des éléments identifiant une personne/entreprise sur Internet — actif stratégique', 'L\'identité numérique regroupe tous les éléments permettant d\'identifier une personne ou une entreprise sur Internet (site web, réseaux sociaux, mentions presse, avis en ligne). C\'est un actif stratégique à gérer.'],
+      ['Usurpation d\'identité', 'Utilisation sans accord d\'informations identifiant une personne — délit : 15 000€ et 1 an de prison', 'L\'usurpation d\'identité est l\'utilisation sans accord d\'informations identifiant une personne ou une entreprise. Elle constitue un délit puni de 15 000 € d\'amende et d\'un an de prison.'],
+      ['E-réputation', 'Image numérique de l\'entreprise (avis, réseaux sociaux) — actif stratégique à surveiller', 'L\'e-réputation est l\'image numérique de l\'entreprise sur Internet (avis clients, réseaux sociaux). C\'est un actif stratégique à surveiller et à protéger en permanence.'],
+      ['Droit d\'auteur numérique', 'Logiciels, BDD et textes protégés — logiciel créé par salarié = propriété de l\'employeur', 'Le droit d\'auteur protège les logiciels, bases de données et textes publiés sur Internet. Le logiciel créé par un salarié dans le cadre de son travail appartient à l\'employeur.'],
+      ['Droit du producteur de base de données', 'Protège contre l\'extraction non autorisée — pour celui qui a réalisé l\'investissement substantiel', 'Ce droit est reconnu à celui qui a réalisé l\'investissement substantiel nécessaire à la constitution et à l\'exploitation d\'une base de données. Il protège le contenu de la base contre l\'extraction non autorisée.'],
+      ['Œuvre composite', 'Œuvre nouvelle incorporant une œuvre préexistante — ex. site internet avec photos/vidéos tierces', 'Une œuvre composite est une œuvre nouvelle qui incorpore une œuvre préexistante sans la collaboration de son auteur. Un site Internet est souvent qualifié d\'œuvre composite car il intègre photos, sons et vidéos d\'autres auteurs.'],
+      ['Œuvre collective', 'Créée à l\'initiative d\'une personne morale éditant sous son nom — le site salarié appartient à l\'employeur', 'Une œuvre collective est créée à l\'initiative d\'une personne (physique ou morale) qui l\'édite et la divulgue sous son nom. Un site Internet réalisé par des salariés est en général une œuvre collective appartenant à l\'employeur.'],
+      ['Contrat électronique / Vente en ligne', 'Accord conclu par voie numérique — information précontractuelle, double-clic, droit de rétractation', 'Le contrat électronique est un accord conclu par voie numérique. Il doit respecter des règles strictes : information précontractuelle claire, validation en plusieurs étapes (double-clic), droit de rétractation pour le consommateur.'],
+      ['Obligations du vendeur en ligne', 'Information claire produit/prix/délais/identité + possibilité de corriger la commande', 'Le vendeur en ligne doit fournir une information claire sur le produit, le prix, les délais et son identité, et permettre au client de corriger sa commande avant validation. Le client dispose aussi d\'un droit de rétractation de 14 jours.'],
+      ['Droit de rétractation', '14 jours à compter de la réception — sans justification — spécifique au e-commerce', 'Le droit de rétractation permet au consommateur de revenir sur son achat à distance dans un délai de 14 jours à compter de la réception, sans avoir à se justifier. C\'est une protection spécifique au commerce électronique.'],
+      ['Preuve électronique', 'Valeur équivalente à la preuve papier si auteur identifiable et intégrité garantie (signature électronique)', 'La preuve électronique est un moyen de preuve issu d\'un support numérique (email, contrat signé électroniquement). Elle a la même valeur qu\'une preuve papier si l\'auteur est identifiable et si l\'intégrité du document est garantie (signature électronique).'],
+      ['Système d\'information (SI)', 'Ressources pour collecter, traiter, stocker et diffuser l\'information — avantage concurrentiel si bien géré', 'Le système d\'information regroupe l\'ensemble des ressources (humaines, matérielles, logicielles) servant à collecter, traiter, stocker et diffuser l\'information. Bien géré, il constitue un avantage concurrentiel.'],
+      ['ERP / PGI', 'Progiciel de Gestion Intégré : automatise comptabilité, RH, production en un seul système unifié', 'L\'ERP (Enterprise Resource Planning) ou PGI (Progiciel de Gestion Intégré) est un logiciel qui automatise les processus de l\'entreprise (comptabilité, RH, production) en un seul système unifié. Il améliore la cohérence et la performance.'],
+      ['Big Data', 'Données massives (3V : Volume, Vitesse, Variété) — servent la décision stratégique et le marketing', 'Le Big Data désigne le traitement de données massives caractérisées par les 3V : Volume, Vitesse, Variété. Exploitées par des algorithmes, elles servent la décision stratégique et le marketing personnalisé.'],
+      ['Cybersécurité', 'Protection des SI contre les attaques (ransomwares, phishing, vols de données)', 'La cybersécurité regroupe l\'ensemble des moyens techniques et organisationnels visant à protéger les systèmes d\'information contre les attaques (ransomwares, phishing, vols de données). C\'est devenu un enjeu stratégique majeur.'],
+      ['Télétravail', 'Travail à distance via outils numériques — flexibilité + risques d\'isolement et déconnexion', 'Le télétravail est une organisation du travail à distance via les outils numériques. Il offre de la flexibilité mais comporte des risques d\'isolement et de difficulté à se déconnecter.'],
+      ['Droit à la déconnexion', 'Salarié ne peut être contacté hors des heures de travail — loi El Khomri (2016)', 'Le droit à la déconnexion permet au salarié de ne pas être contacté en dehors de ses heures de travail. Il est inscrit dans le Code du travail depuis la loi El Khomri (2016).'],
+      ['Résistance au changement', 'Réticences des salariés face aux transformations numériques → accompagner par communication et formation', 'La résistance au changement traduit les réticences des salariés face aux transformations (numériques notamment). Le rôle du manager est de l\'accompagner par la communication et la formation (Kotter, Lewin).'],
+      ['Organisation agile', 'Structure flexible, mode projet, adaptation continue — rapidité de décision et innovation', 'L\'organisation agile repose sur une structure flexible, un travail en mode projet et une adaptation continue au changement. Elle favorise la rapidité de décision et l\'innovation face à un environnement instable.'],
+    ],
+    points: [
+      'Plateformes et marchés bifaces (effets de réseau directs / croisés)',
+      'Désintermédiation + positions dominantes GAFAM',
+      'RGPD (2018) et CNIL : protection des données personnelles',
+      'Droit d\'auteur numérique : logiciels, BDD, œuvres composites/collectives',
+      'Obligations des vendeurs en ligne + droit de rétractation (14 jours)',
+      'Système d\'information (SI) comme avantage concurrentiel',
+      'ERP / PGI : intégration des processus métier',
+      'Big Data : 3V (Volume, Vitesse, Variété)',
+      'Télétravail : opportunités et risques + droit à la déconnexion',
+      'Accompagner la résistance au changement (Kotter, Lewin)',
+    ],
+    liens: [
+      'Les effets de réseau (éco) créent des positions dominantes → le droit de la concurrence (droit) doit s\'adapter',
+      'La collecte massive de données par les plateformes (éco) est encadrée par le RGPD (droit)',
+      'Le SI (mana) génère et traite des données personnelles → obligations RGPD (droit) à intégrer dans l\'organisation',
+      'Le télétravail (mana) transforme la relation de travail → droit à la déconnexion (droit du travail, thème 5)',
+    ],
+    exam: [
+      'Identifier et appliquer les obligations RGPD dans une situation concrète',
+      'Expliquer les effets de réseau (directs et croisés) et leurs conséquences sur la concurrence',
+      'Distinguer les risques et opportunités du numérique pour une entreprise donnée',
+      'Analyser le rôle du SI dans la performance de l\'entreprise',
+    ],
+  },
+  {
+    id: 5, color: '#ec4899', bg: '#fdf2f8',
+    title: 'Thème 5 — Les mutations du travail',
+    short: 'Thème 5',
+    defs: [
+      ['Marché du travail', 'Offre (chercheurs d\'emploi) + demande (entreprises) → salaire = prix d\'équilibre', 'Le marché du travail confronte l\'offre (les chercheurs d\'emploi) et la demande (les entreprises qui recrutent), avec le salaire comme prix d\'équilibre. Il est très régulé par le droit du travail.'],
+      ['Plein emploi', 'Équilibre théorique offre/demande de travail — en pratique ≈ 5% de chômage frictionnel', 'Le plein emploi est la situation théorique d\'équilibre entre offre et demande de travail. En pratique, on considère qu\'il est atteint avec un taux de chômage autour de 5 % (chômage frictionnel).'],
+      ['Politique active de l\'emploi', 'Agit sur les causes du chômage : formation, accompagnement, allègements de charges', 'La politique active agit sur les causes du chômage par la formation professionnelle, l\'accompagnement des chômeurs et les allègements de charges. Elle vise à améliorer l\'employabilité.'],
+      ['Politique passive de l\'emploi', 'Soutient les revenus des chômeurs sans agir sur l\'emploi (allocations chômage)', 'La politique passive consiste à soutenir les revenus des chômeurs sans agir directement sur l\'emploi (allocations chômage). Elle assure une protection sociale en cas de perte d\'emploi.'],
+      ['Dualité du marché du travail', 'Marché primaire (CDI, stables, qualifiés) vs marché secondaire (CDD, intérim, précaires)', 'La dualité oppose un marché primaire (emplois stables, qualifiés, bien rémunérés en CDI) à un marché secondaire (emplois précaires en CDD, intérim, temps partiel subi). Elle accroît les inégalités.'],
+      ['Lien de subordination', 'Distingue salarié de l\'indépendant : l\'employeur donne des ordres, contrôle et sanctionne', 'Le lien de subordination est le critère qui distingue le salarié de l\'indépendant : l\'employeur donne des ordres, contrôle l\'exécution et peut sanctionner. C\'est l\'élément central du contrat de travail.'],
+      ['CDI / CDD / CTT', 'CDI = norme sans terme / CDD = motif valable + 2 renouvellements max / CTT = via agence d\'intérim', 'Le CDI (Contrat à Durée Indéterminée) est la norme sans terme. Le CDD nécessite un motif valable de recours et 2 renouvellements maximum. Le CTT (Contrat de Travail Temporaire) est conclu via une agence d\'intérim.'],
+      ['Licenciement', 'Rupture à l\'initiative de l\'employeur : motif personnel (faute) ou économique — procédure stricte', 'Le licenciement est une rupture du contrat de travail à l\'initiative de l\'employeur, pour motif personnel (faute) ou économique (raison économique). Il est encadré par une procédure stricte.'],
+      ['Rupture conventionnelle', 'Accord employeur/salarié sur les conditions de rupture — ni licenciement ni démission — ouvre droit au chômage', 'La rupture conventionnelle est un accord entre l\'employeur et le salarié sur les conditions de la rupture du CDI. Elle n\'est ni un licenciement ni une démission et ouvre droit aux allocations chômage.'],
+      ['Hiérarchie des normes', 'Loi > Convention collective > Accord d\'entreprise > Contrat individuel (principe de faveur)', 'En droit du travail, la hiérarchie suit l\'ordre : Loi > Convention collective > Accord d\'entreprise > Contrat individuel. Le principe de faveur permet d\'appliquer la norme la plus favorable au salarié.'],
+      ['GEPP (ex-GPEC)', 'Gestion anticipée des emplois et parcours professionnels — obligatoire dans entreprises >300 salariés', 'La GEPP (Gestion des Emplois et Parcours Professionnels) consiste à anticiper les besoins futurs en emplois et compétences pour éviter les pénuries. Elle est obligatoire dans les entreprises de plus de 300 salariés.'],
+      ['3 étapes de la GEPP', 'Étape 1 : analyser les besoins / Étape 2 : comparer ressources et besoins / Étape 3 : plan d\'action', 'Étape 1 : analyser les besoins (organigramme, fiches de poste, pyramide des âges). Étape 2 : comparer ressources et besoins (quantitatif et qualitatif). Étape 3 : mettre en place un plan d\'action (recrutement, formation, mobilité, externalisation).'],
+      ['Entretien professionnel', 'Obligatoire tous les 2 ans — bilan compétences + perspectives d\'évolution — ≠ entretien annuel d\'évaluation', 'L\'entretien professionnel est obligatoire tous les 2 ans : il fait le bilan des compétences et envisage les perspectives d\'évolution du salarié. Il est distinct de l\'entretien annuel d\'évaluation.'],
+      ['Plan de développement des compétences', 'Programme de formations financé par l\'entreprise — remplace le plan de formation depuis 2019', 'Le plan de développement des compétences est un programme de formations financé par l\'entreprise pour adapter les compétences des salariés à leurs postes. Il a remplacé le plan de formation depuis 2019.'],
+      ['Maslow (pyramide des besoins)', 'Pyramide : physiologiques → sécurité → appartenance → estime → accomplissement — besoin supérieur si inférieur satisfait', 'Maslow hiérarchise les besoins humains dans une pyramide à 5 niveaux : physiologiques, sécurité, appartenance, estime, accomplissement. Selon lui, un besoin supérieur n\'est ressenti que si le niveau inférieur est satisfait.'],
+      ['Herzberg (bi-factorielle)', 'Facteurs d\'hygiène (absence démotive) ≠ facteurs de motivation (intérêt du travail, responsabilité)', 'Herzberg distingue les facteurs d\'hygiène (salaire, conditions de travail), dont l\'absence démotive, et les facteurs de motivation (intérêt du travail, responsabilité), qui motivent vraiment. Les deux sont indépendants.'],
+      ['Vroom (théorie des attentes)', 'Motivation = Valence × Instrumentalité × Expectation — si un facteur = 0 → motivation nulle', 'Pour Vroom, la motivation se calcule ainsi : Motivation = Valence × Instrumentalité × Expectation. Si l\'un de ces trois facteurs est nul, la motivation est nulle.'],
+      ['Adams (théorie de l\'équité)', 'Salarié compare son ratio contributions/rétributions à ses collègues — déséquilibre → baisse de motivation', 'Adams explique la motivation par la perception de l\'équité : le salarié compare son ratio contributions/rétributions à celui de ses collègues. Tout déséquilibre perçu entraîne une baisse de motivation.'],
+    ],
+    points: [
+      'Marché du travail : offre / demande / déséquilibres (chômage)',
+      'Dualité : emplois stables (marché primaire) vs précaires (marché secondaire)',
+      'Politiques actives (causales) vs passives (revenus) de l\'emploi',
+      'Lien de subordination : salarié vs travailleur indépendant',
+      'CDI / CDD / CTT : règles, durées et limites',
+      '3 modes de rupture : démission / licenciement / rupture conventionnelle',
+      'Hiérarchie des normes + principe de faveur',
+      'GEPP (ex-GPEC) : anticiper les compétences en 3 étapes',
+      '4 théories de la motivation : Maslow, Herzberg, Vroom, Adams',
+      'Entretien professionnel obligatoire tous les 2 ans',
+    ],
+    liens: [
+      'Le déséquilibre du marché du travail (éco) justifie les protections contractuelles du droit du travail (droit)',
+      'La GEPP (mana) est la réponse managériale aux inadéquations qualitatives du marché du travail (éco)',
+      'Les théories de motivation (mana) guident la conception des clauses contractuelles incitatives (droit)',
+      'L\'automatisation (thème 4, éco) transforme les compétences requises → impact direct sur la GEPP (mana)',
+    ],
+    exam: [
+      'Qualifier un contrat de travail (CDI/CDD/CTT) et vérifier sa validité dans un cas donné',
+      'Analyser un mode de rupture de contrat et ses conséquences (droits au chômage, procédure)',
+      'Appliquer une théorie de la motivation (Maslow, Herzberg, Vroom ou Adams) à une situation concrète',
+      'Proposer des actions GEPP face à un déséquilibre de compétences identifié dans le dossier',
+    ],
+  },
+  {
+    id: 6, color: '#8b5cf6', bg: '#f5f3ff',
+    title: 'Thème 6 — Les choix stratégiques de l\'entreprise',
+    short: 'Thème 6',
+    defs: [
+      ['Stratégie globale', 'Plan d\'ensemble répondant à "où aller ?" et "comment y aller ?" — allocation des ressources', 'La stratégie globale est le plan d\'ensemble visant à atteindre les objectifs à long terme de l\'entreprise par l\'allocation des ressources et la mise en œuvre d\'actions adaptées. Elle répond aux questions "où aller ?" et "comment y aller ?".'],
+      ['Stratégie de domaine (business)', 'Plan d\'action propre à un DAS pour gagner des parts de marché', 'La stratégie de domaine est le plan d\'action propre à un secteur ou DAS pour gagner des parts de marché et créer de la valeur. Elle s\'inscrit dans la stratégie globale mais lui est subordonnée.'],
+      ['Décisions stratégiques', 'Orientations long terme de la direction générale — ressources considérables (ex. acquisition, internationalisation)', 'Les décisions stratégiques sont des orientations de long terme prises par la direction générale, qui engagent l\'entreprise et mobilisent des ressources considérables. Exemples : acquisition d\'un concurrent, lancement d\'une gamme, internationalisation.'],
+      ['Décisions tactiques', 'Traduisent la stratégie en plans d\'action à moyen terme (1 à 3 ans) — directions de service', 'Les décisions tactiques traduisent la stratégie en plans d\'action concrets à moyen terme (1 à 3 ans), prises par les directions de service. Exemple : recruter 50 commerciaux pour soutenir un objectif de croissance.'],
+      ['Décisions opérationnelles', 'Choix quotidiens à court terme — managers de terrain ou employés (planning, réclamation)', 'Les décisions opérationnelles sont les choix quotidiens et routiniers à court terme, pris par les managers de terrain ou les employés. Exemple : planning hebdomadaire, traitement d\'une réclamation.'],
+      ['Théorie de Mintzberg', 'Stratégie réalisée = stratégie délibérée (planifiée) + stratégie émergente (terrain)', 'Pour Mintzberg, la stratégie réalisée combine la stratégie délibérée (planifiée à l\'avance) et la stratégie émergente (qui apparaît en réaction au terrain). Cela contredit l\'idée d\'une stratégie purement rationnelle et planifiée.'],
+      ['Stratégie délibérée', 'Plan préétabli issu d\'une réflexion formelle top-down — vision long terme', 'La stratégie délibérée est un plan préétabli issu d\'une réflexion formelle, conduite par la direction (top-down). Elle s\'inscrit dans une vision à long terme.'],
+      ['Stratégie émergente', 'Se construit progressivement en réaction à l\'environnement — adaptation aux opportunités imprévues', 'La stratégie émergente se construit progressivement au fil des décisions du terrain, en réaction à l\'environnement. Elle permet de s\'adapter aux opportunités imprévues.'],
+      ['Rationalité limitée (Simon)', 'Les décideurs choisissent la première solution SATISFAISANTE — pas l\'optimale', 'Selon Simon, les décideurs ne choisissent pas la solution optimale mais la première solution satisfaisante compte tenu de leurs contraintes (temps, information, capacités cognitives). Ce concept remet en cause l\'hypothèse de rationalité parfaite des économistes classiques.'],
+      ['DAS (Domaine d\'Activité Stratégique)', 'Ensemble homogène de produits/services partageant mêmes ressources, clients, concurrents', 'Un DAS est un ensemble homogène de produits ou services qui partagent les mêmes ressources, clients et concurrents. Une entreprise diversifiée définit une stratégie spécifique par DAS (ex : L\'Oréal cosmétique grand public vs luxe).'],
+      ['Facteur clé de succès (FCS)', 'Conditions indispensables pour réussir dans un secteur — les maîtriser = devenir compétitif', 'Les facteurs clés de succès sont les conditions indispensables (ressources, compétences) pour réussir dans un secteur donné. Les maîtriser permet de devenir compétitif sur ce marché.'],
+      ['SWOT', 'Forces (S) + Faiblesses (W) internes / Opportunités (O) + Menaces (T) externes — vision 360°', 'Le SWOT croise les Forces (S) et Faiblesses (W) internes avec les Opportunités (O) et Menaces (T) externes. C\'est l\'outil de synthèse du diagnostic stratégique (vision 360°).'],
+      ['5 forces de Porter', 'Rivalité + nouveaux entrants + substituts + pouvoir fournisseurs + pouvoir clients (+ État = 6e force)', 'Les 5 forces de Porter analysent l\'intensité concurrentielle d\'un secteur : rivalité entre concurrents, menace des nouveaux entrants, menace des produits de substitution, pouvoir des fournisseurs, pouvoir des clients. Certains y ajoutent une 6ᵉ force : l\'État.'],
+      ['Diagnostic externe', 'PESTEL (macro) + 5 forces Porter (micro) → opportunités et menaces → alimente OT du SWOT', 'Le diagnostic externe analyse l\'environnement par le PESTEL (macro) et les 5 forces de Porter (micro) pour identifier les opportunités et les menaces. Il alimente la partie OT du SWOT.'],
+      ['Diagnostic interne', 'Ressources tangibles/intangibles + compétences → forces et faiblesses → alimente SW du SWOT', 'Le diagnostic interne identifie les forces et faiblesses de l\'entreprise à partir de ses ressources (tangibles et intangibles) et de ses compétences. Il alimente la partie SW du SWOT.'],
+      ['Compétences distinctives', 'Ce que l\'entreprise fait mieux que la concurrence — rare, difficile à imiter — modèle VRIO', 'Les compétences distinctives sont ce que l\'entreprise fait mieux que la concurrence, de façon rare, difficile à imiter et créatrice de valeur (modèle VRIO). Elles constituent un avantage concurrentiel durable.'],
+      ['Taille critique', 'Taille minimale pour rester compétitif — en-dessous : pas d\'économies d\'échelle, coût unitaire trop élevé', 'La taille critique est la taille minimale qu\'une entreprise doit atteindre pour rester compétitive dans son secteur. En-dessous, elle ne bénéficie pas des économies d\'échelle et souffre d\'un coût unitaire trop élevé.'],
+      ['Spécialisation', 'Concentration sur un seul cœur de métier — expertise max mais vulnérabilité si ce marché décline', 'La spécialisation consiste à concentrer ses ressources sur un seul cœur de métier. Elle offre une expertise maximale mais rend l\'entreprise vulnérable si ce marché décline.'],
+      ['Diversification', 'Développement sur plusieurs activités distinctes — risques répartis mais risque d\'éparpillement', 'La diversification consiste à se développer sur plusieurs activités distinctes : liées (proches du cœur de métier) ou non liées/conglomérales (sans rapport). Elle répartit les risques mais peut entraîner un éparpillement.'],
+      ['Stratégie d\'intégration', 'Réaliser en interne une activité externe — verticale amont, aval ou horizontale', 'L\'intégration consiste à réaliser en interne une activité auparavant externe. Verticale amont (racheter ses fournisseurs), verticale aval (racheter ses distributeurs) ou horizontale (racheter ses concurrents).'],
+      ['Internationalisation', 'Développement à l\'étranger : exportation → filiales → implantation complète', 'L\'internationalisation est le processus de développement des activités à l\'étranger, généralement par étapes : exportation, puis filiales, puis implantation complète. Elle vise de nouveaux marchés, des coûts plus bas ou une optimisation fiscale.'],
+      ['Croissance interne (organique)', 'Se développer avec ses propres ressources — lente mais maîtrisée, préserve l\'indépendance', 'La croissance interne consiste à se développer avec ses propres ressources (autofinancement, recrutement, investissement). Elle est lente mais maîtrisée et préserve l\'indépendance de l\'entreprise.'],
+      ['Croissance externe', 'Rachat ou fusion — rapide mais coûteuse et risquée (intégration difficile)', 'La croissance externe passe par le rachat ou la fusion d\'autres entreprises. Elle est rapide mais coûteuse et risquée, notamment en raison des difficultés d\'intégration culturelle et organisationnelle.'],
+      ['Croissance conjointe', 'Alliance, partenariat, franchise, joint-venture — partage des risques et ressources sans absorption', 'La croissance conjointe repose sur des alliances, partenariats, franchises ou joint-ventures avec d\'autres entreprises. Elle permet de partager les risques et les ressources sans absorption.'],
+      ['Alliance entre entreprises', 'Coopération pour un objectif commun sans perte d\'indépendance — technique, commerciale ou industrielle', 'Une alliance est une coopération entre entreprises pour un objectif commun, sans perte d\'indépendance. Elle peut être technique (R&D), commerciale (distribution croisée) ou industrielle (production partagée).'],
+      ['Domination par les coûts (Porter)', 'Produire moins cher → prix inférieurs — nécessite volumes importants et économies d\'échelle', 'La domination par les coûts consiste à produire moins cher que les concurrents pour proposer des prix plus bas. Elle nécessite des volumes importants et des économies d\'échelle.'],
+      ['Différenciation (Porter)', 'Offre unique pour laquelle le client accepte de payer plus cher (qualité, design, service, image)', 'La différenciation consiste à proposer une offre unique pour laquelle le client accepte de payer plus cher (qualité, design, service, image). Elle crée un avantage concurrentiel non basé sur le prix.'],
+      ['Focalisation / Niche (Porter)', 'Spécialisation sur un segment précis (niche) — stratégie coût ou différenciation — adapté aux PME', 'La focalisation consiste à se spécialiser sur un segment précis de clientèle (niche), avec une stratégie de coût ou de différenciation. Elle convient particulièrement aux PME.'],
+    ],
+    points: [
+      'Le contexte économique (croissance, concurrence) contraint les choix stratégiques',
+      'Les ressources disponibles dépendent du financement (thème 3)',
+      'L\'innovation (Schumpeter) ouvre de nouvelles opportunités stratégiques',
+      'Stratégies de croissance externe → droit des sociétés (fusion, acquisition)',
+      'Propriété industrielle protège les avantages concurrentiels (brevets, marques)',
+      'Droit de la concurrence encadre les stratégies d\'intégration (risque position dominante)',
+      'SWOT = synthèse de PESTEL + 5 forces + diagnostic interne',
+      'Stratégies globales : spécialisation / diversification / intégration',
+      'Stratégies concurrentielles de Porter : coûts / différenciation / focalisation',
+      '3 modalités de croissance : interne / externe / conjointe',
+    ],
+    liens: [
+      'Le PESTEL du thème 2 (mana) alimente directement la partie "menaces/opportunités" du SWOT (thème 6)',
+      'Les 5 forces de Porter utilisent les barrières à l\'entrée (éco, thème 1) comme variable clé',
+      'La décision de croissance externe (mana) enclenche des contrats d\'acquisition (droit, thème 1) et du financement (éco, thème 3)',
+      'Les compétences distinctives (mana) identifiées dans le diagnostic interne découlent des ressources intangibles (thème 3)',
+    ],
+    exam: [
+      'Réaliser ou compléter un SWOT à partir des documents du dossier',
+      'Qualifier et justifier la stratégie concurrentielle d\'une entreprise (coûts / différenciation / focalisation)',
+      'Recommander une stratégie de croissance adaptée à la situation de l\'entreprise',
+      'Utiliser les 5 forces de Porter pour analyser l\'environnement concurrentiel d\'un secteur',
+    ],
+  },
+];
+
+// Build stat bar
+const statBar = document.getElementById('statBar');
+const main = document.getElementById('main');
+const totalDefs = themes.reduce((s, t) => s + t.defs.length, 0);
+
+themes.forEach(t => {
+  const pill = document.createElement('a');
+  pill.className = 'theme-pill';
+  pill.href = `#theme-${t.id}`;
+  pill.style.background = t.bg;
+  pill.style.color = t.color;
+  pill.style.borderColor = t.color + '40';
+  pill.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.short} <span style="opacity:.6">(${t.defs.length})</span>`;
+  statBar.appendChild(pill);
+});
+
+// Build themes
+themes.forEach(t => {
+  const section = document.createElement('section');
+  section.className = 'theme-section';
+  section.id = `theme-${t.id}`;
+  section.style.setProperty('--accent', t.color);
+  section.style.setProperty('--accent-bg', t.bg);
+
+  section.innerHTML = `
+    <div class="theme-header">
+      <div class="theme-badge" style="background:${t.color}">${t.id}</div>
+      <div class="theme-title">${t.title}</div>
+      <div class="theme-count">${t.defs.length} définitions</div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="defs" style="--tc:${t.color}" onclick="switchTab(this,'defs-${t.id}')">📖 Définitions</button>
+      <button class="tab-btn" data-tab="points" onclick="switchTab(this,'points-${t.id}')">📌 Points clés</button>
+      <button class="tab-btn" data-tab="liens" onclick="switchTab(this,'liens-${t.id}')">🔗 Liens disciplines</button>
+      <button class="tab-btn" data-tab="exam" onclick="switchTab(this,'exam-${t.id}')">⚠️ Exam</button>
+    </div>
+    <div class="tab-content active" id="defs-${t.id}">
+      <div class="section-row">
+        <span class="section-label">Toutes les définitions</span>
+        <button class="toggle-all" onclick="toggleAll(${t.id})" style="color:${t.color}">Tout déplier</button>
+      </div>
+      <div class="accordion" id="acc-${t.id}">
+        ${t.defs.map((d, i) => `
+          <div class="acc-item" id="acc-${t.id}-${i}" data-term="${d[0].toLowerCase()} ${d[1].toLowerCase()} ${d[2].toLowerCase()}">
+            <button class="acc-btn" onclick="toggle(${t.id},${i})">
+              <span class="acc-q">C'est quoi <strong>${d[0]}</strong> ?</span>
+              <span class="acc-arrow" style="background:${t.bg}">▼</span>
+            </button>
+            <div class="acc-body">
+              <div class="acc-inner">
+                <span class="flash" style="color:${t.color};background:${t.bg}">→ ${d[1]}</span>
+                <p class="acc-def">${d[2]}</p>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="tab-content" id="points-${t.id}">
+      <ul class="bullet-list">
+        ${t.points.map(p => `<li><span class="bullet-dot" style="background:${t.color}"></span>${p}</li>`).join('')}
+      </ul>
+    </div>
+    <div class="tab-content" id="liens-${t.id}">
+      <div class="links-list">
+        ${t.liens.map(l => `<div class="link-item"><span class="link-icon">🔗</span>${l}</div>`).join('')}
+      </div>
+    </div>
+    <div class="tab-content" id="exam-${t.id}">
+      <div class="exam-list">
+        ${t.exam.map(e => `<div class="exam-item"><span class="exam-icon">⚠️</span>${e}</div>`).join('')}
+      </div>
+    </div>
+  `;
+
+  // Style tab buttons with color
+  main.appendChild(section);
+  section.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('mouseenter', () => { if (!btn.classList.contains('active')) btn.style.background = t.bg; });
+    btn.addEventListener('mouseleave', () => { if (!btn.classList.contains('active')) btn.style.background = ''; });
+  });
+  const activeBtns = section.querySelectorAll('.tab-btn.active');
+  activeBtns.forEach(b => { b.style.background = t.color; b.style.color = '#fff'; });
+});
+
+function switchTab(btn, tabId) {
+  const section = btn.closest('.theme-section');
+  section.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('active');
+    b.style.background = '';
+    b.style.color = '';
+  });
+  section.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  const color = getComputedStyle(section).getPropertyValue('--accent').trim();
+  btn.style.background = color;
+  btn.style.color = '#fff';
+  document.getElementById(tabId).classList.add('active');
+}
+
+function toggle(tid, idx) {
+  const item = document.getElementById(`acc-${tid}-${idx}`);
+  item.classList.toggle('open');
+}
+
+const expanded = {};
+function toggleAll(tid) {
+  const acc = document.getElementById(`acc-${tid}`);
+  const btn = acc.parentElement.querySelector('.toggle-all');
+  const items = acc.querySelectorAll('.acc-item');
+  const allOpen = [...items].every(i => i.classList.contains('open'));
+  items.forEach(i => allOpen ? i.classList.remove('open') : i.classList.add('open'));
+  btn.textContent = allOpen ? 'Tout déplier' : 'Tout replier';
+}
+
+// Search
+const searchInput = document.getElementById('search');
+const searchCount = document.getElementById('searchCount');
+const noResults = document.getElementById('noResults');
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) {
+    document.querySelectorAll('.acc-item').forEach(i => {
+      i.classList.remove('hidden-item');
+      i.querySelectorAll('strong, .acc-def, .flash').forEach(el => {
+        el.innerHTML = el.innerHTML.replace(/<mark>(.*?)<\/mark>/gi, '$1');
+      });
+    });
+    document.querySelectorAll('.theme-section').forEach(s => s.style.display = '');
+    searchCount.textContent = '';
+    noResults.style.display = 'none';
+    return;
+  }
+
+  let total = 0;
+  document.querySelectorAll('.acc-item').forEach(item => {
+    const term = item.getAttribute('data-term') || '';
+    if (term.includes(q)) {
+      item.classList.remove('hidden-item');
+      item.classList.add('open');
+      total++;
+      // highlight
+      item.querySelectorAll('.acc-q strong, .acc-def, .flash').forEach(el => {
+        const text = el.textContent;
+        el.innerHTML = el.textContent.replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark>$1</mark>');
+      });
+    } else {
+      item.classList.add('hidden-item');
+      item.classList.remove('open');
+      item.querySelectorAll('.acc-q strong, .acc-def, .flash').forEach(el => {
+        el.innerHTML = el.innerHTML.replace(/<mark>(.*?)<\/mark>/gi, '$1');
+      });
+    }
+  });
+
+  document.querySelectorAll('.theme-section').forEach(s => {
+    const visible = s.querySelectorAll('.acc-item:not(.hidden-item)').length;
+    s.style.display = visible === 0 ? 'none' : '';
+  });
+
+  searchCount.textContent = total > 0 ? `${total}` : '';
+  noResults.style.display = total === 0 ? 'block' : 'none';
+});
+
+// Dark mode
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.addEventListener('click', () => {
+  const html = document.documentElement;
+  const dark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', dark ? 'light' : 'dark');
+  themeToggle.textContent = dark ? '🌙' : '☀️';
+});
+</script>
+</body>
+</html>
